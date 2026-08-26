@@ -47,6 +47,7 @@ export function Breadcrumbs({ trail }) {
 
 function RoleSwitcher() {
   const { role, setRole, identity, identities } = useApp()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   return (
     <div className="relative">
@@ -72,6 +73,9 @@ function RoleSwitcher() {
               onClick={() => {
                 setRole(id.key)
                 setOpen(false)
+                // Land on that role's home page — staying on the current
+                // route would leave you on a page its nav doesn't even list.
+                router.push(NAV[id.key]?.[0]?.href || '/')
               }}
               className={`flex w-full items-center gap-2 rounded-sm2 px-2 py-1.5 text-left text-sm hover:bg-paperdim ${
                 role === id.key ? 'bg-ledger-dim' : ''
