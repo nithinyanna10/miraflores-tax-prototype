@@ -46,7 +46,7 @@ export function Breadcrumbs({ trail }) {
 }
 
 function RoleSwitcher() {
-  const { role, setRole, identity, identities } = useApp()
+  const { role, setRole, identity, identities, logout } = useApp()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   return (
@@ -90,6 +90,19 @@ function RoleSwitcher() {
               </span>
             </button>
           ))}
+          <div className="mt-1 border-t border-paperdim pt-1">
+            <button
+              onClick={() => {
+                logout()
+                setOpen(false)
+                router.push('/')
+              }}
+              className="flex w-full items-center gap-2 rounded-sm2 px-2 py-1.5 text-left text-sm text-inkdim hover:bg-paperdim hover:text-ink"
+            >
+              <LogOut size={14} />
+              Log out
+            </button>
+          </div>
         </div>
       )}
     </div>
