@@ -7,6 +7,7 @@ import { DocumentPreview } from '@/components/DocumentPreview'
 import { TraceChain } from '@/components/TraceChain'
 import { StatusChecklist } from '@/components/StatusChecklist'
 import { useApp } from '@/lib/store'
+import { usePersistedState } from '@/lib/usePersistedState'
 import { getWorkspace, getReturn, firstName } from '@/lib/mockData'
 import {
   Sparkles, MapPin, MessagesSquare, ShieldCheck, Send, Lock as LockIcon,
@@ -36,9 +37,12 @@ export default function ReturnWorkspace() {
   const ws = getWorkspace(returnId)
   const ret = getReturn(returnId)
 
-  const [fields, setFields] = useState(ws.fields)
-  const [insights, setInsights] = useState(ws.insights)
-  const [threads, setThreads] = useState(ws.threads)
+  // Persisted per-return so verified fields, AI insight decisions, and
+  // discussion threads survive a refresh instead of resetting to the
+  // mock defaults every load.
+  const [fields, setFields] = usePersistedState(`mf_fields_${returnId}`, ws.fields)
+  const [insights, setInsights] = usePersistedState(`mf_insights_${returnId}`, ws.insights)
+  const [threads, setThreads] = usePersistedState(`mf_threads_${returnId}`, ws.threads)
   const remembered = positionByReturn[returnId]
   const initialField = searchParams.get('field') || remembered?.fieldId || ws.fields[1]?.id
   const initialTab = searchParams.get('tab') || remembered?.tab || 'trace'
@@ -49,9 +53,9 @@ export default function ReturnWorkspace() {
   const [draftVisibility, setDraftVisibility] = useState('client')
 
   useEffect(() => {
-    setFields(ws.fields)
-    setInsights(ws.insights)
-    setThreads(ws.threads)
+    // fields/insights/threads are handled by usePersistedState above (keyed
+    // on returnId, so they already swap to the right return's data on their
+    // own) — this effect only needs to reposition the selection.
     setSelectedId(searchParams.get('field') || positionByReturn[returnId]?.fieldId || ws.fields[1]?.id)
     setTab(searchParams.get('tab') || positionByReturn[returnId]?.tab || 'trace')
     // eslint-disable-next-line react-hooks/exhaustive-deps

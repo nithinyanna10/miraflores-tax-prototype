@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AppShell } from '@/components/AppShell'
 import { useApp } from '@/lib/store'
+import { usePersistedState } from '@/lib/usePersistedState'
 import { ONBOARDING_CLIENT } from '@/lib/mockData'
 import { CheckCircle2, Circle, Clock3, Upload, HelpCircle, ArrowRight, PartyPopper, FileText } from 'lucide-react'
 
@@ -29,8 +30,10 @@ function StatusChip({ status }) {
 export default function OnboardingPage() {
   const { setRole, showToast } = useApp()
   const router = useRouter()
-  const [tasks, setTasks] = useState(ONBOARDING_CLIENT.tasks)
-  const [questions, setQuestions] = useState(ONBOARDING_CLIENT.questionnaire)
+  // Persisted so onboarding progress survives a refresh instead of
+  // resetting to the mock starting state every load.
+  const [tasks, setTasks] = usePersistedState('mf_onboarding_tasks', ONBOARDING_CLIENT.tasks)
+  const [questions, setQuestions] = usePersistedState('mf_onboarding_questions', ONBOARDING_CLIENT.questionnaire)
 
   // Upload flow: only one task's panel open at a time.
   const [openUploadId, setOpenUploadId] = useState(null)
