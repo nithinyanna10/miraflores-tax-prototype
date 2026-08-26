@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AppShell } from '@/components/AppShell'
 import { StatusChecklist } from '@/components/StatusChecklist'
-import { RETURNS, STAGES, ACTION_BUCKETS, ROW_NOTE, getReturn } from '@/lib/mockData'
+import { RETURNS, STAGES, ACTION_BUCKETS, ROW_NOTE, WORKSPACES, getReturn } from '@/lib/mockData'
 import { Search, Flag, ArrowUpRight, AlertTriangle, ChevronDown, ChevronRight, Zap, Clock3, CheckCircle2, ArrowRight } from 'lucide-react'
 
 function stageMeta(key) {
@@ -187,7 +187,11 @@ export default function DashboardPage() {
               <tbody>
                 {filtered.map((r) => {
                   const isOpen = expandedId === r.id
-                  const hasDeepWorkspace = r.id === 'r1' || r.id === 'r2'
+                  // Derived from real data instead of a hardcoded id list —
+                  // otherwise every new workspace (e.g. Sofia's r9) silently
+                  // renders as an unclickable name here until someone
+                  // remembers to update this line by hand.
+                  const hasDeepWorkspace = r.id in WORKSPACES
                   const note = ROW_NOTE[r.id]
                   return (
                     <>

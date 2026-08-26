@@ -203,7 +203,7 @@ export default function ReturnWorkspace() {
 
           {showTraceChain && selected && (
             <div className="border-b border-paperdim bg-paperdim/20 px-6 py-4">
-              <TraceChain formName={`Form ${ws.client.form}`} field={selected} doc={doc} />
+              <TraceChain formName={`Form ${ws.client.form}`} field={selected} doc={doc} preparer={ws.client.preparer} />
             </div>
           )}
 
@@ -281,7 +281,7 @@ export default function ReturnWorkspace() {
                   )}
                   {selected.state === 'verified' && (
                     <span className="flex items-center gap-1.5 rounded-sm2 border border-verified/30 bg-verified-dim px-3 py-2 text-sm font-medium text-verified">
-                      <UserCheck size={15} /> Verified by Sofia Lindqvist
+                      <UserCheck size={15} /> Verified by {ws.client.preparer}
                     </span>
                   )}
                 </div>
@@ -367,7 +367,7 @@ export default function ReturnWorkspace() {
                   </div>
                 )}
                 {insight.status === 'rejected' && (
-                  <p className="mt-3 text-xs text-locked">Dismissed by Sofia Lindqvist. Considered not applicable to this return.</p>
+                  <p className="mt-3 text-xs text-locked">Dismissed by {ws.client.preparer}. Considered not applicable to this return.</p>
                 )}
               </div>
             )}

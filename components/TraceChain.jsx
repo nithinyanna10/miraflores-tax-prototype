@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { DocumentPreview } from '@/components/DocumentPreview'
 
-export function TraceChain({ formName, field, doc }) {
+export function TraceChain({ formName, field, doc, preparer }) {
   const [active, setActive] = useState('value')
 
   const steps = [
@@ -33,7 +33,7 @@ export function TraceChain({ formName, field, doc }) {
     {
       key: 'verified',
       label:
-        field.state === 'verified' ? 'Verified by Sofia Lindqvist' : field.state === 'locked' ? 'Locked after sign-off' : 'Not yet verified',
+        field.state === 'verified' ? `Verified by ${preparer || 'your preparer'}` : field.state === 'locked' ? 'Locked after sign-off' : 'Not yet verified',
       tone: field.state === 'verified' ? 'text-verified' : field.state === 'locked' ? 'text-locked' : 'text-review',
       detail:
         field.state === 'verified'
