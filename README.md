@@ -3,6 +3,8 @@
 A working Next.js prototype covering all ten case study challenges as one cohesive
 product, not ten disconnected demo screens.
 
+**Live demo:** https://miraflores-tax-prototype-71blt8puw-nithinyanna10s-projects.vercel.app
+
 ## How the ten challenges map to the five screens
 
 | Screen | Route | Challenges covered |
