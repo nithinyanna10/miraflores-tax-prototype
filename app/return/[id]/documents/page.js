@@ -5,7 +5,7 @@ import { AppShell } from '@/components/AppShell'
 import { StateTag } from '@/components/StateTag'
 import { DocumentDetailPanel } from '@/components/DocumentDetailPanel'
 import { useApp } from '@/lib/store'
-import { BULK_DOCUMENTS, DOCUMENTS_FOCUS, RETURNS, getReturn, REQUESTED_DOCUMENTS } from '@/lib/mockData'
+import { BULK_DOCUMENTS, DOCUMENTS_FOCUS, RETURNS, getReturn, REQUESTED_DOCUMENTS, FOCUS_RETURN_ID, SOFIA_RETURN_ID } from '@/lib/mockData'
 import { Search, LayoutList, FolderTree } from 'lucide-react'
 
 const CATEGORIES = ['All', 'Income', 'Deductions', 'Business Expense', 'Prior Year', 'Correspondence', 'Identity']
@@ -16,6 +16,11 @@ export default function DocumentLibrary() {
   const { role, docFilters, setDocFilters } = useApp()
   const isClient = role === 'client'
   const params = useParams()
+  // dual viewing her own return's documents (from /client) is a personal
+  // view same as a client's — dual viewing any other return's documents
+  // (from the firm-wide dashboard, in preparer capacity) is not.
+  const scopedToViewer = isClient || (role === 'dual' && params.id === SOFIA_RETURN_ID)
+  const viewerReturnId = isClient ? FOCUS_RETURN_ID : SOFIA_RETURN_ID
   const searchParams = useSearchParams()
   const presetClient = searchParams.get('client')
   const [openDoc, setOpenDoc] = useState(null)
@@ -32,18 +37,22 @@ export default function DocumentLibrary() {
   }, [presetClient])
 
   const allDocs = useMemo(() => [...DOCUMENTS_FOCUS, ...BULK_DOCUMENTS], [])
+  // A client (or dual viewing her own return) can't be handed a "show all
+  // clients" dropdown, so their filter is locked to their own return
+  // regardless of whatever docFilters.clientId happens to hold.
+  const effectiveClientId = scopedToViewer ? viewerReturnId : docFilters.clientId
 
   const filtered = useMemo(() => {
     let list = allDocs.filter((d) => {
       const matchQuery = d.name.toLowerCase().includes(docFilters.query.toLowerCase())
       const matchCat = docFilters.category === 'All' || d.category === docFilters.category
       const matchStatus = docFilters.status === 'All' || d.state === docFilters.status
-      const matchClient = docFilters.clientId === 'All' || d.returnId === docFilters.clientId
+      const matchClient = effectiveClientId === 'All' || d.returnId === effectiveClientId
       return matchQuery && matchCat && matchStatus && matchClient
     })
     if (sort === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name))
     return list
-  }, [allDocs, docFilters, sort])
+  }, [allDocs, docFilters, effectiveClientId, sort])
 
   const grouping = useMemo(() => {
     const map = {}
@@ -55,10 +64,10 @@ export default function DocumentLibrary() {
   }, [filtered, visibleCount])
 
   const ret = getReturn(params.id)
-  const filterClient = docFilters.clientId !== 'All' ? getReturn(docFilters.clientId) : null
+  const filterClient = effectiveClientId !== 'All' ? getReturn(effectiveClientId) : null
   const missing = filterClient ? REQUESTED_DOCUMENTS[filterClient.id] : null
 
-  const trail = isClient
+  const trail = scopedToViewer
     ? [{ label: 'Home', href: '/client' }, { label: 'My documents' }]
     : [
         { label: 'Dashboard', href: '/dashboard' },
@@ -71,11 +80,11 @@ export default function DocumentLibrary() {
       <div className="mx-auto max-w-5xl px-6 py-8">
         <div className="flex items-end justify-between">
           <div>
-            <h1 className="font-display text-2xl italic text-ink">{isClient ? 'Your documents' : 'Document library'}</h1>
+            <h1 className="font-display text-2xl italic text-ink">{scopedToViewer ? 'Your documents' : 'Document library'}</h1>
             <p className="mt-1 text-sm text-inkdim">
               {filtered.length.toLocaleString()} document{filtered.length === 1 ? '' : 's'}
               {filterClient ? ` for ${filterClient.clientName}` : ' across every return this firm holds'}.
-              {isClient && ' Showing only what relates to your return.'}
+              {scopedToViewer && ' Showing only what relates to your return.'}
             </p>
           </div>
           <button
@@ -112,7 +121,7 @@ export default function DocumentLibrary() {
             />
           </div>
 
-          {!isClient && (
+          {!scopedToViewer && (
             <select
               value={docFilters.clientId}
               onChange={(e) => setDocFilters((f) => ({ ...f, clientId: e.target.value }))}
