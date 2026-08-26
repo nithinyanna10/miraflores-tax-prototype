@@ -160,7 +160,7 @@ export function AppShell({ trail, children }) {
               isPersonalContext ? 'bg-review-dim text-review' : 'bg-ledger-dim text-ledger'
             }`}
           >
-            {isPersonalContext ? 'Personal return — you are Dana here, not her preparer' : 'Preparer workspace — firm-wide view'}
+            {isPersonalContext ? 'Personal return — you’re the taxpayer here, not the preparer' : 'Preparer workspace — firm-wide view'}
           </div>
         )}
         <header className="flex items-center justify-between border-b border-paperdim bg-paper/90 px-6 py-3 backdrop-blur">

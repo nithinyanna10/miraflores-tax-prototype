@@ -2,16 +2,21 @@
 import Link from 'next/link'
 import { AppShell } from '@/components/AppShell'
 import { useApp } from '@/lib/store'
-import { STAGES, STAGE_DETAIL, FOCUS_RETURN_ID, TASKS_FOCUS, PERCENT_COMPLETE, firstName, getReturn } from '@/lib/mockData'
+import { STAGES, STAGE_DETAIL, FOCUS_RETURN_ID, SOFIA_RETURN_ID, PERCENT_COMPLETE, firstName, getReturn, getWorkspace } from '@/lib/mockData'
 import { ArrowRight, Upload, CheckCircle2, HelpCircle } from 'lucide-react'
 
 export default function ClientHomePage() {
   const { identity, role } = useApp()
+  // dual = Sofia viewing her own return, not Dana's — a different return
+  // entirely, or "her work" and "her personal return" would be identical.
+  const returnId = role === 'dual' ? SOFIA_RETURN_ID : FOCUS_RETURN_ID
   const greetingName = firstName(identity.name)
-  const currentStage = getReturn(FOCUS_RETURN_ID).stageKey
+  const ws = getWorkspace(returnId)
+  const currentStage = getReturn(returnId).stageKey
   const stageIdx = STAGES.findIndex((s) => s.key === currentStage)
-  const myOpenTask = TASKS_FOCUS.find((t) => t.owner === 'client')
+  const myOpenTask = ws.tasks.find((t) => t.owner === 'client')
   const detail = STAGE_DETAIL[currentStage]
+  const verifiedDocCount = ws.documents.filter((d) => d.state === 'verified').length
 
   return (
     <AppShell trail={[{ label: 'Home' }]}>
@@ -21,7 +26,7 @@ export default function ClientHomePage() {
           {role === 'dual' && ' — this is your personal return'}
         </p>
         <h1 className="mt-2 font-display text-3xl italic text-ink">
-          Your 2025 tax return is {PERCENT_COMPLETE.r1}% complete.
+          Your 2025 tax return is {PERCENT_COMPLETE[returnId]}% complete.
         </h1>
 
         {/* The primary action is visually dominant, not just another list item */}
@@ -32,7 +37,7 @@ export default function ClientHomePage() {
             </p>
             <p className="mt-2 text-lg font-medium text-ink">{myOpenTask.title}</p>
             <Link
-              href={`/return/${FOCUS_RETURN_ID}?tab=discussion&field=${myOpenTask.fieldId}`}
+              href={`/return/${returnId}?tab=discussion&field=${myOpenTask.fieldId}`}
               className="mt-4 inline-flex items-center gap-2 rounded-sm2 bg-ledger px-4 py-2.5 text-sm font-medium text-paper hover:bg-ledger-light"
             >
               Answer question <ArrowRight size={16} />
@@ -102,9 +107,10 @@ export default function ClientHomePage() {
             <h3 className="font-medium text-ink">Documents</h3>
           </div>
           <p className="mt-1 text-sm text-inkdim">
-            5 of 7 documents are verified. 2 still need a quick look from your preparer.
+            {verifiedDocCount} of {ws.documents.length} documents are verified.
+            {verifiedDocCount < ws.documents.length && ` ${ws.documents.length - verifiedDocCount} still need a quick look from your preparer.`}
           </p>
-          <Link href={`/return/${FOCUS_RETURN_ID}/documents`} className="mt-2 inline-block text-sm font-medium text-ledger hover:underline">
+          <Link href={`/return/${returnId}/documents`} className="mt-2 inline-block text-sm font-medium text-ledger hover:underline">
             View my documents →
           </Link>
         </section>
